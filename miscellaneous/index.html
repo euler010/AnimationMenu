@@ -32,10 +32,6 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-link);margi
 .lk:hover,.lk:focus-visible{background:var(--paper);border-color:var(--line);outline:none;box-shadow:0 4px 14px rgba(40,40,110,0.10)}
 .lk:hover svg,.lk:focus-visible svg{transform:rotate(45deg) scale(1.15)}
 .lk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#tidy{position:absolute;top:10px;right:10px;z-index:5;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);
-  border:0.5px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:15px;cursor:pointer}
-#tidy:hover{background:var(--hover)}
-#tidy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #pager{position:absolute;top:10px;z-index:5;display:flex;gap:6px}
 .pg{min-width:36px;height:36px;padding:0 10px;background:var(--paper);color:var(--ink);border:0.5px solid var(--line);border-radius:8px;font:inherit;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .pg:hover{background:var(--hover)}
@@ -47,10 +43,6 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-link);margi
 <div id="stage">
   <canvas id="cv" aria-hidden="true"></canvas>
   <nav id="layer" aria-label="Miscellaneous pages"></nav>
-  <button id="tidy" aria-pressed="true">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7M4 12h7M4 18h7M14 6h6M14 12h6M14 18h6"/></svg>
-    <span>Align</span>
-  </button>
   <div id="pager" role="navigation" aria-label="Pages of titles" hidden></div>
 </div>
 
@@ -62,7 +54,6 @@ const LINKS=[
  ["Physics Web Sites","physics-web-sites"],
  ["Quotations","quotations"]];
 const SORT_AZ=true;    /* true = alphabetical by title; false = keep the order above */
-const DRIFT=0.188;     /* link drift speed (1 = original speed) */
 const ROW_SPACING=50;  /* pixels from one link to the next, top to bottom, when lined up */
 const COL_GAP=48;      /* pixels between columns */
 const COL_GAP_MIN=5;   /* columns may close up to this gap (px between title boxes) when that lets one more column fit */
@@ -71,11 +62,9 @@ const ONE_COL_MAX=8;   /* this many links or fewer line up in a single column */
 const SOLO_FIRST=4;             /* first edge-to-edge sketch (projectile or motion diagram) within this many seconds */
 const SOLO_MIN=10,SOLO_MAX=15;  /* seconds between edge-to-edge sketches after that */
 const SPAWN_MIN=1.2,SPAWN_MAX=2.2; /* seconds between new background sketches (smaller = more on the page) */
-const START_LINED_UP=true;       /* links start lined up; the button lets them drift */
-const HOLD=3;         /* seconds the links stay lined up before drifting */
 /* ================================================================ */
 
-const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),layer=document.getElementById('layer'),tidyBtn=document.getElementById('tidy');
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),layer=document.getElementById('layer');
 const dpr=Math.min(window.devicePixelRatio||1,2);
 let W=0,H=0;
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,11 +82,8 @@ const ordered=SORT_AZ?[...LINKS].sort((a,b)=>a[0].localeCompare(b[0])):LINKS;
 const items=ordered.map(([t,slug],i)=>{
  const a=document.createElement('a');a.className='lk';a.href=/^https?:\/\//.test(slug)?slug:BASE+slug;a.target=TGT[0];if(TGT[1])a.rel=TGT[1];
  a.innerHTML=STAR+'<span>'+t+'</span>';layer.appendChild(a);
- const it={a,x:0,y:0,hx:0,hy:0,w:0,h:0,ang:rnd(0,6.283),sp:rnd(9,15),held:false,hue:(HUE0+i*137.5)%360,hv:(Math.random()<0.5?-1:1)*rnd(6,12)};
+ const it={a,x:0,y:0,hx:0,hy:0,w:0,h:0,hue:(HUE0+i*137.5)%360,hv:(Math.random()<0.5?-1:1)*rnd(6,12)};
  a.style.color=titleColor(it.hue);
- const hold=v=>()=>{it.held=v};
- a.addEventListener('mouseenter',hold(true));a.addEventListener('mouseleave',hold(false));
- a.addEventListener('focus',hold(true));a.addEventListener('blur',hold(false));
  return it;
 });
 function measure(){items.forEach(it=>{it.w=it.a.offsetWidth;it.h=it.a.offsetHeight})}
@@ -156,6 +142,7 @@ function homes(){
  }
  page=Math.min(page,pages-1);
  showPage(false);
+ items.forEach(it=>{it.x=it.hx;it.y=it.hy;place(it)});
 }
 function showPage(jump){
  for(const it of items){
@@ -172,7 +159,7 @@ function showPage(jump){
   bt.textContent='More Titles ('+(page+1)+')';
   bt.setAttribute('aria-label','More titles: showing page '+(page+1)+' of '+pages+'. Go to page '+((page+1)%pages+1)+'.');
  }
- pager.style.right=(tidyBtn.offsetWidth+18)+'px';
+ pager.style.right='10px';
 }
 function size(){
  W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -181,47 +168,13 @@ function size(){
 size();
 items.forEach(it=>{it.x=it.hx;it.y=it.hy;place(it)});
 function place(it){it.a.style.transform=`translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`}
-window.addEventListener('resize',()=>{size();items.forEach(it=>{it.x=Math.min(it.x,Math.max(8,W-it.w-8));it.y=Math.min(it.y,Math.max(8,H-it.h-8))})});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{size();if(T<HOLD)items.forEach(it=>{it.x=it.hx;it.y=it.hy;place(it)})});
+window.addEventListener('resize',size);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(size);
 
-let tidy=START_LINED_UP;
-if(!tidy){tidyBtn.setAttribute('aria-pressed','false');tidyBtn.querySelector('span').textContent='Drift'}
-tidyBtn.addEventListener('click',()=>{tidy=!tidy;tidyBtn.setAttribute('aria-pressed',tidy);tidyBtn.querySelector('span').textContent=tidy?'Align':'Drift';if(tidy)homes()});
 
 function moveLinks(dt){
- const ramp=Math.max(0,Math.min(1,(T-HOLD)/4));
- const s=stage.getBoundingClientRect();
- const obs=[tidyBtn].concat(pages>1?[pager]:[]).map(el=>{const b=el.getBoundingClientRect();return [b.left-s.left-6,b.top-s.top-6,b.width+12,b.height+12]});
- for(const it of items){
-  if(it.off)continue;
-  if(tidy||T<HOLD){const k=Math.min(1,dt*2.2);it.x+=(it.hx-it.x)*k;it.y+=(it.hy-it.y)*k;continue}
-  if(it.held)continue;
-  it.ang+=(Math.random()-0.5)*0.5*dt;
-  const v=it.sp*DRIFT*ramp;it.x+=Math.cos(it.ang)*v*dt;it.y+=Math.sin(it.ang)*v*dt;
-  const mx=Math.max(8,W-it.w-8),my=Math.max(8,H-it.h-8);
-  if(it.x<8){it.x=8;it.ang=Math.PI-it.ang}if(it.x>mx){it.x=mx;it.ang=Math.PI-it.ang}
-  if(it.y<8){it.y=8;it.ang=-it.ang}if(it.y>my){it.y=my;it.ang=-it.ang}
-  for(const [bx,by,bw,bh] of obs){
-   const ox=Math.min(it.x+it.w,bx+bw)-Math.max(it.x,bx),oy=Math.min(it.y+it.h,by+bh)-Math.max(it.y,by);
-   if(ox>0&&oy>0){if(oy<ox){it.y=it.y<by?by-it.h:by+bh;it.ang=-it.ang}else{it.x=it.x<bx?bx-it.w:bx+bw;it.ang=Math.PI-it.ang}}
-  }
- }
- if(!tidy&&T>=HOLD){
-  const pad=6,push=30*dt;
-  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
-   const p=items[i],q=items[j];
-   if(p.off||q.off)continue;
-   const ox=Math.min(p.x+p.w,q.x+q.w)+pad-Math.max(p.x,q.x),oy=Math.min(p.y+p.h,q.y+q.h)+pad-Math.max(p.y,q.y);
-   if(ox>0&&oy>0){
-    if(oy<ox){const d=Math.min(oy/2,push),sg=p.y<q.y?-1:1;if(!p.held)p.y+=sg*d;if(!q.held)q.y-=sg*d;
-     if(Math.sin(p.ang)*sg<0)p.ang=-p.ang;if(Math.sin(q.ang)*sg>0)q.ang=-q.ang}
-    else{const d=Math.min(ox/2,push),sg=p.x<q.x?-1:1;if(!p.held)p.x+=sg*d;if(!q.held)q.x-=sg*d;
-     if(Math.cos(p.ang)*sg<0)p.ang=Math.PI-p.ang;if(Math.cos(q.ang)*sg>0)q.ang=Math.PI-q.ang}
-   }
-  }
- }
+ /* Titles stay in their columns; only their colors slowly change */
  for(const it of items){if(Math.random()<dt*0.05)it.hv=-it.hv;it.hue=(it.hue+it.hv*dt+360)%360;it.a.style.color=titleColor(it.hue)}
- items.forEach(place);
 }
 
 /* ---------- Physics sketches ---------- */
