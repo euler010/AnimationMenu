@@ -79,14 +79,21 @@ const TGT=framed?['_blank','noopener']:['_self',''];
 const STAR='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L13.22 9.04 16.6 7.4 14.96 10.78 22 12 14.96 13.22 16.6 16.6 13.22 14.96 12 22 10.78 14.96 7.4 16.6 9.04 13.22 2 12 9.04 10.78 7.4 7.4 10.78 9.04Z"/></svg>';
 
 /* ---------- Links ---------- */
+/* Title colors. COLOR_SCHEME picks one:
+   'homepage' = the home page palette: blue (HUE_MIN 205°) through indigo, purple and magenta to red-pink (HUE_MAX 345°)
+   'rainbow'  = the previous scheme: titles spread around the whole color wheel, darker for yellows and greens */
+const COLOR_SCHEME='homepage';
+const HUE_MIN=205,HUE_MAX=345;
 const HUE0=rnd(0,360);
 /* Title color: hue drifts; darker for yellows and greens so every color stays readable on white */
-function titleColor(h){const d1=((h-70+540)%360-180)/45,d2=((h-150+540)%360-180)/40,l=40-9*Math.exp(-d1*d1)-5*Math.exp(-d2*d2);return `hsl(${h|0},62%,${l.toFixed(1)}%)`}
+function titleColor(h){
+ if(COLOR_SCHEME==='rainbow'){const d1=((h-70+540)%360-180)/45,d2=((h-150+540)%360-180)/40,l=40-9*Math.exp(-d1*d1)-5*Math.exp(-d2*d2);return `hsl(${h|0},62%,${l.toFixed(1)}%)`}
+ return `hsl(${h|0},72%,46%)`}
 const ordered=SORT_AZ?[...LINKS].sort((a,b)=>a[0].localeCompare(b[0])):LINKS;
 const items=ordered.map(([t,slug],i)=>{
  const a=document.createElement('a');a.className='lk';a.href=/^https?:\/\//.test(slug)?slug:BASE+slug;a.target=TGT[0];if(TGT[1])a.rel=TGT[1];
  a.innerHTML=STAR+'<span>'+t+'</span>';layer.appendChild(a);
- const it={a,x:0,y:0,hx:0,hy:0,w:0,h:0,hue:(HUE0+i*137.5)%360,hv:(Math.random()<0.5?-1:1)*rnd(6,12)};
+ const it={a,x:0,y:0,hx:0,hy:0,w:0,h:0,hue:COLOR_SCHEME==='rainbow'?(HUE0+i*137.5)%360:rnd(HUE_MIN,HUE_MAX),hv:(Math.random()<0.5?-1:1)*rnd(6,12)};
  a.style.color=titleColor(it.hue);
  return it;
 });
@@ -178,7 +185,7 @@ window.addEventListener('resize',size);
 
 function moveLinks(dt){
  /* Titles stay in their columns; only their colors slowly change */
- for(const it of items){if(Math.random()<dt*0.05)it.hv=-it.hv;it.hue=(it.hue+it.hv*dt+360)%360;it.a.style.color=titleColor(it.hue)}
+ for(const it of items){if(Math.random()<dt*0.05)it.hv=-it.hv;if(COLOR_SCHEME==='rainbow'){it.hue=(it.hue+it.hv*dt+360)%360}else{it.hue+=it.hv*dt;if(it.hue>HUE_MAX){it.hue=HUE_MAX;it.hv=-Math.abs(it.hv)}if(it.hue<HUE_MIN){it.hue=HUE_MIN;it.hv=Math.abs(it.hv)}}it.a.style.color=titleColor(it.hue)}
 }
 
 /* ---------- Physics sketches ---------- */
