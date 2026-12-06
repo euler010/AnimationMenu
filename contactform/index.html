@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Mr. Smith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     SETTINGS YOU MAY WANT TO CHANGE
+     ============================================================ */
+  :root {
+    --accent: #2f6fd6;        /* buttons, focus outlines */
+    --accent-dark: #1f4fa3;   /* button hover */
+    --text: #22303f;          /* main text */
+    --muted: #5d6b7a;         /* labels, small print */
+    --card-bg: rgba(255,255,255,0.92);
+    --border: #d6dde6;
+    --error: #c0392b;
+    --success: #1e8e5a;
+  }
+  /* ============================================================ */
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-weight: 500;
+    color: var(--text);
+    background: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-x: hidden;
+  }
+  #bg {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 620px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 40px 32px;
+    box-shadow: 0 10px 40px rgba(31,79,163,0.08);
+    backdrop-filter: blur(2px);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: linear-gradient(90deg, #2f6fd6, #7b4fd6, #d64f8a, #2f6fd6);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hue 18s linear infinite;
+  }
+  @keyframes hue { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+  .intro { margin: 0 0 26px; color: var(--muted); font-size: 1.02rem; line-height: 1.5; }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  .head-text { flex: 1; min-width: 0; }
+  .logo { width: 76px; height: 76px; flex: none; margin: -8px -10px 0 0; }
+  @media (max-width: 560px) { .logo { width: 54px; height: 54px; margin: -4px -4px 0 0; } }
+
+  .row { display: flex; gap: 16px; }
+  .row .field { flex: 1; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+  label .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+  input, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text);
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47,111,214,0.15);
+  }
+  .invalid { border-color: var(--error) !important; }
+  .err { color: var(--error); font-size: 0.85rem; margin-top: 5px; min-height: 0; display: none; }
+  .err.show { display: block; }
+
+  /* honeypot: hidden from people, visible to spam bots */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  button {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .6; cursor: default; }
+  .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .status { font-size: 0.95rem; color: var(--muted); }
+  .status.bad { color: var(--error); }
+
+  .thanks { display: none; text-align: center; padding: 30px 0 10px; }
+  .thanks.show { display: block; }
+  .thanks svg { width: 64px; height: 64px; }
+  .thanks h2 { margin: 12px 0 6px; font-weight: 700; color: var(--success); }
+  .thanks p { color: var(--muted); margin: 0 0 22px; }
+  .link-btn { background: transparent; color: var(--accent); padding: 8px 14px; }
+  .link-btn:hover { background: rgba(47,111,214,0.08); }
+
+  @media (max-width: 560px) {
+    body { padding: 16px 10px; }
+    .card { padding: 26px 20px 24px; }
+    .row { flex-direction: column; gap: 0; }
+    h1 { font-size: 1.7rem; }
+    button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<main class="card">
+  <div id="formWrap">
+    <div class="head">
+      <div class="head-text">
+        <h1>Contact Mr. Smith</h1>
+        <p class="intro">Have a question about class, an assignment, or one of the apps? Send a message and I'll get back to you.</p>
+      </div>
+      <img class="logo" src="https://euler010.github.io/AnimationMenu/images/smithphysics-logo-300.png" alt="Smith Physics logo">
+    </div>
+
+    <form id="contactForm" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="100">
+          <div class="err" data-for="name">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="150">
+          <div class="err" data-for="email">Please enter a valid email address.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="subject">Subject <span class="opt">(optional)</span></label>
+        <input id="subject" name="subject" type="text" maxlength="150">
+      </div>
+
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" maxlength="5000"></textarea>
+        <div class="err" data-for="message">Please write a message.</div>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="sendBtn">Send Message</button>
+        <span class="status" id="status"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="thanks" id="thanks" role="status">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#1e8e5a" stroke-width="4"/>
+      <path d="M19 33 l9 9 l17 -19" fill="none" stroke="#1e8e5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>Message sent!</h2>
+    <p>Thanks for reaching out. I'll reply as soon as I can.</p>
+    <button class="link-btn" id="againBtn" type="button">Send another message</button>
+  </div>
+</main>
+
+<script>
+/* ==================================================================
+   GOOGLE FORM CONNECTION
+   1. In your Google Form: three-dot menu > "Get pre-filled link".
+   2. Type these exact sample answers:
+        Name question     ->  name
+        Email question    ->  email
+        Subject question  ->  subject
+        Message question  ->  message
+   3. Click "Get link", copy it, and paste it between the quotes below.
+   ================================================================== */
+const PREFILLED_LINK = "PASTE_PREFILLED_LINK_HERE";
+/* ================================================================== */
+
+function parseFormLink(link) {
+  try {
+    const url = new URL(link);
+    const action = url.origin + url.pathname.replace(/\/viewform$/, "/formResponse");
+    const map = {};
+    url.searchParams.forEach((value, key) => {
+      if (key.startsWith("entry.")) map[value.trim().toLowerCase()] = key;
+    });
+    if (!map.name || !map.email || !map.message) return null;
+    return { action, map };
+  } catch (e) { return null; }
+}
+const FORM = parseFormLink(PREFILLED_LINK);
+
+const form = document.getElementById("contactForm");
+const statusEl = document.getElementById("status");
+const sendBtn = document.getElementById("sendBtn");
+const fields = ["name", "email", "subject", "message"];
+
+function showErr(id, on) {
+  const input = document.getElementById(id);
+  const err = document.querySelector(`.err[data-for="${id}"]`);
+  input.classList.toggle("invalid", on);
+  if (err) err.classList.toggle("show", on);
+}
+function validate() {
+  const v = id => document.getElementById(id).value.trim();
+  let ok = true;
+  const nameBad = !v("name");
+  const emailBad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"));
+  const msgBad = !v("message");
+  showErr("name", nameBad); showErr("email", emailBad); showErr("message", msgBad);
+  if (nameBad || emailBad || msgBad) ok = false;
+  return ok;
+}
+["name", "email", "message"].forEach(id =>
+  document.getElementById(id).addEventListener("input", () => showErr(id, false)));
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  statusEl.className = "status"; statusEl.textContent = "";
+  if (!validate()) return;
+
+  // Spam bot filled the hidden field: pretend success, send nothing.
+  if (document.getElementById("website").value) { showThanks(); return; }
+
+  if (!FORM) {
+    statusEl.className = "status bad";
+    statusEl.textContent = "This form isn't connected yet (missing Google Form link).";
+    return;
+  }
+
+  const body = new URLSearchParams();
+  fields.forEach(f => {
+    if (FORM.map[f]) body.append(FORM.map[f], document.getElementById(f).value.trim());
+  });
+
+  sendBtn.disabled = true;
+  statusEl.textContent = "Sending…";
+  try {
+    await fetch(FORM.action, { method: "POST", mode: "no-cors", body });
+    showThanks();
+  } catch (err) {
+    statusEl.className = "status bad";
+    statusEl.textContent = "Couldn't send. Check your connection and try again.";
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+
+function showThanks() {
+  document.getElementById("formWrap").style.display = "none";
+  document.getElementById("thanks").classList.add("show");
+}
+document.getElementById("againBtn").addEventListener("click", () => {
+  form.reset();
+  statusEl.textContent = "";
+  document.getElementById("thanks").classList.remove("show");
+  document.getElementById("formWrap").style.display = "";
+});
+
+/* ==================================================================
+   FAINT PHYSICS SKETCHES IN THE BACKGROUND
+   ================================================================== */
+(() => {
+  const cv = document.getElementById("bg");
+  const ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, dpr;
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const ink = a => `rgba(47,111,214,${a})`;
+  const ink2 = a => `rgba(123,79,214,${a})`;
+
+  function pendulum(t, x, y, L) {
+    const th = 0.5 * Math.sin(t * 1.6);
+    const bx = x + L * Math.sin(th), by = y + L * Math.cos(th);
+    ctx.strokeStyle = ink(0.16); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x + 30, y); ctx.stroke();
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + L); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = ink(0.14);
+    ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  function wave(t, x, y, w) {
+    ctx.strokeStyle = ink2(0.14); ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= w; i += 4) {
+      const yy = y + 22 * Math.sin(i * 0.035 - t * 1.4);
+      i ? ctx.lineTo(x + i, yy) : ctx.moveTo(x + i, yy);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = ink2(0.08);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+  }
+  function orbit(t, x, y, a, b) {
+    ctx.strokeStyle = ink(0.10); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = ink(0.16);
+    ctx.beginPath(); ctx.arc(x - a * 0.55, y, 9, 0, Math.PI * 2); ctx.fill();
+    const ang = t * 0.6;
+    ctx.fillStyle = ink2(0.2);
+    ctx.beginPath(); ctx.arc(x + a * Math.cos(ang), y + b * Math.sin(ang), 5, 0, Math.PI * 2); ctx.fill();
+  }
+  function spring(t, x, y) {
+    const ext = 60 + 22 * Math.sin(t * 2.1);
+    ctx.strokeStyle = ink2(0.14); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x - 25, y); ctx.lineTo(x + 25, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y);
+    const coils = 10;
+    for (let i = 1; i <= coils; i++) {
+      ctx.lineTo(x + (i % 2 ? 12 : -12), y + 10 + (ext * i) / coils);
+    }
+    ctx.lineTo(x, y + 20 + ext); ctx.stroke();
+    ctx.fillStyle = ink2(0.12);
+    ctx.fillRect(x - 16, y + 20 + ext, 32, 26);
+  }
+
+  function draw(ms) {
+    const t = reduce ? 0 : ms / 1000;
+    ctx.clearRect(0, 0, W, H);
+    pendulum(t, W * 0.12, H * 0.10, Math.min(160, H * 0.25));
+    wave(t, W * 0.04, H * 0.82, Math.min(360, W * 0.35));
+    orbit(t, W * 0.86, H * 0.22, Math.min(110, W * 0.1), Math.min(65, W * 0.06));
+    spring(t, W * 0.90, H * 0.55);
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
