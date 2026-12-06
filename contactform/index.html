@@ -310,8 +310,10 @@ document.getElementById("againBtn").addEventListener("click", () => {
   window.addEventListener("resize", resize);
   resize();
 
-  const ink = a => `rgba(47,111,214,${a})`;
-  const ink2 = a => `rgba(123,79,214,${a})`;
+  // Sketch strength: 1 = original faint look. 2 = darkest parts ~40% opacity.
+  const STRENGTH = 2;
+  const ink = a => `rgba(47,111,214,${Math.min(1, a * STRENGTH)})`;
+  const ink2 = a => `rgba(123,79,214,${Math.min(1, a * STRENGTH)})`;
 
   function pendulum(t, x, y, L) {
     const th = 0.5 * Math.sin(t * 1.6);
