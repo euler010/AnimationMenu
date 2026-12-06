@@ -364,13 +364,34 @@ document.getElementById("againBtn").addEventListener("click", () => {
     ctx.strokeRect(x - 16, y + 20 + ext, 32, 26);
   }
 
+  // Fade in and out like the site's menus: 1.4 s fade, visible 10-14 s, then a short pause.
+  const FADE = 1.4;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const sketches = [
+    t => pendulum(t, W * 0.12, H * 0.10, Math.min(160, H * 0.25)),
+    t => wave(t, W * 0.04, H * 0.82, Math.min(360, W * 0.35)),
+    t => orbit(t, W * 0.86, H * 0.22, Math.min(110, W * 0.1), Math.min(65, W * 0.06)),
+    t => spring(t, W * 0.90, H * 0.55)
+  ].map((fn, i) => {
+    const life = rnd(10, 14);
+    return { fn, life, gap: rnd(2, 5), age: i === 0 ? FADE : life * (0.15 + 0.2 * i) };
+  });
+
+  let last = null;
   function draw(ms) {
+    const dt = last === null ? 0 : Math.min(0.1, (ms - last) / 1000);
+    last = ms;
     const t = reduce ? 0 : ms / 1000;
     ctx.clearRect(0, 0, W, H);
-    pendulum(t, W * 0.12, H * 0.10, Math.min(160, H * 0.25));
-    wave(t, W * 0.04, H * 0.82, Math.min(360, W * 0.35));
-    orbit(t, W * 0.86, H * 0.22, Math.min(110, W * 0.1), Math.min(65, W * 0.06));
-    spring(t, W * 0.90, H * 0.55);
+    for (const sk of sketches) {
+      if (reduce) { sk.fn(0); continue; }
+      sk.age += dt;
+      if (sk.age > sk.life + sk.gap) { sk.age = 0; sk.life = rnd(10, 14); sk.gap = rnd(2, 5); }
+      if (sk.age > sk.life) continue;
+      ctx.globalAlpha = Math.max(0, Math.min(1, sk.age / FADE, (sk.life - sk.age) / FADE));
+      sk.fn(t);
+    }
+    ctx.globalAlpha = 1;
     if (!reduce) requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
