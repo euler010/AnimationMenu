@@ -310,46 +310,48 @@ document.getElementById("againBtn").addEventListener("click", () => {
   window.addEventListener("resize", resize);
   resize();
 
-  // Sketch strength: 1 = original faint look. 2 = darkest parts ~40% opacity.
-  const STRENGTH = 2;
-  const ink = a => `rgba(47,111,214,${Math.min(1, a * STRENGTH)})`;
-  const ink2 = a => `rgba(123,79,214,${Math.min(1, a * STRENGTH)})`;
+  // Same opacity as the site's menus: darkest lines 55%, fills and guide lines lighter.
+  const PEAK = 0.55;
+  const ink = f => `rgba(47,111,214,${PEAK * f})`;
+  const ink2 = f => `rgba(123,79,214,${PEAK * f})`;
 
   function pendulum(t, x, y, L) {
     const th = 0.5 * Math.sin(t * 1.6);
     const bx = x + L * Math.sin(th), by = y + L * Math.cos(th);
-    ctx.strokeStyle = ink(0.16); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ink(1); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x + 30, y); ctx.stroke();
+    ctx.strokeStyle = ink(0.35);
     ctx.setLineDash([4, 5]);
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + L); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.strokeStyle = ink(1);
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx, by); ctx.stroke();
-    ctx.fillStyle = ink(0.14);
+    ctx.fillStyle = ink(1);
     ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
   }
   function wave(t, x, y, w) {
-    ctx.strokeStyle = ink2(0.14); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ink2(1); ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = 0; i <= w; i += 4) {
       const yy = y + 22 * Math.sin(i * 0.035 - t * 1.4);
       i ? ctx.lineTo(x + i, yy) : ctx.moveTo(x + i, yy);
     }
     ctx.stroke();
-    ctx.strokeStyle = ink2(0.08);
+    ctx.strokeStyle = ink2(0.35);
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
   }
   function orbit(t, x, y, a, b) {
-    ctx.strokeStyle = ink(0.10); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = ink(0.5); ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = ink(0.16);
+    ctx.fillStyle = ink(1);
     ctx.beginPath(); ctx.arc(x - a * 0.55, y, 9, 0, Math.PI * 2); ctx.fill();
     const ang = t * 0.6;
-    ctx.fillStyle = ink2(0.2);
+    ctx.fillStyle = ink2(1);
     ctx.beginPath(); ctx.arc(x + a * Math.cos(ang), y + b * Math.sin(ang), 5, 0, Math.PI * 2); ctx.fill();
   }
   function spring(t, x, y) {
     const ext = 60 + 22 * Math.sin(t * 2.1);
-    ctx.strokeStyle = ink2(0.14); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ink2(1); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x - 25, y); ctx.lineTo(x + 25, y); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x, y);
     const coils = 10;
@@ -357,8 +359,9 @@ document.getElementById("againBtn").addEventListener("click", () => {
       ctx.lineTo(x + (i % 2 ? 12 : -12), y + 10 + (ext * i) / coils);
     }
     ctx.lineTo(x, y + 20 + ext); ctx.stroke();
-    ctx.fillStyle = ink2(0.12);
+    ctx.fillStyle = ink2(0.3);
     ctx.fillRect(x - 16, y + 20 + ext, 32, 26);
+    ctx.strokeRect(x - 16, y + 20 + ext, 32, 26);
   }
 
   function draw(ms) {
