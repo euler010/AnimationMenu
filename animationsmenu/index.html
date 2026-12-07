@@ -100,20 +100,19 @@ const STAR='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" 
 
 /* ---------- Links ---------- */
 /* Title colors. COLOR_SCHEME picks one:
-   'homepage' = the home page palette: blue (HUE_MIN 205°) through indigo, purple and magenta and pink to red (HUE_MAX 365, shown as about 8°)
+   'homepage' = blue, navy, purple, magenta, red (no pink); see the stops in titleColor
    'rainbow'  = the previous scheme: titles spread around the whole color wheel, darker for yellows and greens */
 const COLOR_SCHEME='homepage';
-const HUE_MIN=205,HUE_MAX=365;
+const HUE_MIN=205,HUE_MAX=345;
 const HUE0=rnd(0,360);
 /* Title color: hue drifts; darker for yellows and greens so every color stays readable on white */
 function titleColor(h){
  if(COLOR_SCHEME==='rainbow'){const d1=((h-70+540)%360-180)/45,d2=((h-150+540)%360-180)/40,l=40-9*Math.exp(-d1*d1)-5*Math.exp(-d2*d2);return `hsl(${h|0},62%,${l.toFixed(1)}%)`}
- /* The drift value h runs HUE_MIN..HUE_MAX. Blue–purple (to 300°) shows as is; past that, the drift
-    hurries through pink and lingers in red. Rows: [drift value, shown hue, saturation %, lightness %]. */
- const K=[[300,300,72,46],[328,325,64,45],[336,345,56,43],[365,368,66,44]];
- if(h<=K[0][0])return `hsl(${h|0},72%,46%)`;
+ /* The drift value h runs HUE_MIN..HUE_MAX through these stops: blue, navy, purple, magenta, red.
+    Magenta to red is crossed quickly and dark, so no pink shows. Rows: [drift value, hue, saturation %, lightness %]. */
+ const K=[[205,212,72,46],[240,228,72,31],[268,272,62,40],[296,302,70,40],[312,356,72,40],[345,362,74,43]];
  let i=1;while(i<K.length-1&&h>K[i][0])i++;
- const a=K[i-1],b=K[i],f=Math.min(1,(h-a[0])/(b[0]-a[0])),m=j=>a[j]+(b[j]-a[j])*f;
+ const a=K[i-1],b=K[i],f=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0]))),m=j=>a[j]+(b[j]-a[j])*f;
  return `hsl(${(m(1)%360)|0},${m(2).toFixed(1)}%,${m(3).toFixed(1)}%)`}
 const items=[...LINKS].sort((a,b)=>a[0].localeCompare(b[0])).map(([t,slug],i)=>{
  const a=document.createElement('a');a.className='lk';a.href=/^https?:\/\//.test(slug)?slug:BASE+slug;a.target=TGT[0];if(TGT[1])a.rel=TGT[1];
@@ -218,8 +217,8 @@ function moveLinks(dt){
    'homepage' = soft tints of the home page palette (blue through purple and magenta to red-pink), lighter than the titles
    'original' = the previous mix, including teal and gold */
 const SKETCH_COLORS='homepage';
-const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#5a6bd8', '#795ad8', '#a45ad8', '#d85ace', '#c2708f', '#c8615c'];
-const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#d48ba3';   /* the sun in the orbit sketch */
+const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#3f5aa8', '#795ad8', '#a45ad8', '#c255c2', '#c8615c'];
+const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#d9786a';   /* the sun in the orbit sketch */
 const MATH="'STIX Two Text','Cambria Math','Times New Roman',serif";
 /* Equations: plain text, or a list of pieces where {f:[top,bottom]} is a stacked fraction
    and {r:[top,bottom]} is a stacked fraction under a square root. Write F_N for a subscript. */
