@@ -186,7 +186,12 @@ function moveLinks(dt){
 }
 
 /* ---------- Physics sketches ---------- */
-const COLS=['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a'];
+/* Background sketch colors. SKETCH_COLORS picks one:
+   'homepage' = soft tints of the home page palette (blue through purple and magenta to red-pink), lighter than the titles
+   'original' = the previous mix, including teal and gold */
+const SKETCH_COLORS='homepage';
+const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#5a6bd8', '#795ad8', '#a45ad8', '#d85ace', '#d85a8e'];
+const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#e8739a';   /* the sun in the orbit sketch */
 const MATH="'STIX Two Text','Cambria Math','Times New Roman',serif";
 function arrow(x1,y1,x2,y2,col,lw){
  const a=Math.atan2(y2-y1,x2-x1),len=Math.hypot(x2-x1,y2-y1);if(len<2)return;
@@ -518,7 +523,7 @@ const KINDS={
     ctx.setLineDash([3,6]);ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(cx,cy,a,b,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
     const al=ctx.globalAlpha;ctx.globalAlpha=al*0.22;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(fx,cy);
     for(let s=0;s<=12;s++){const [x,y]=pos(t-0.9+0.9*s/12);ctx.lineTo(cx+x,cy+y)}ctx.closePath();ctx.fill();ctx.globalAlpha=al;
-    ctx.fillStyle='#e0a83a';ctx.beginPath();ctx.arc(fx,cy,10,0,6.283);ctx.fill();
+    ctx.fillStyle=SUN;ctx.beginPath();ctx.arc(fx,cy,10,0,6.283);ctx.fill();
     const [x,y]=pos(t);ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+x,cy+y,6.5,0,6.283);ctx.fill()}}},
  wave(){const A=rnd(14,20),lam=rnd(85,110),om=2*Math.PI/rnd(1.4,1.9),k=2*Math.PI/lam,len=rnd(260,320);
   return {w:len,h:2*A+46,life:rnd(10,13),peak:0.55,

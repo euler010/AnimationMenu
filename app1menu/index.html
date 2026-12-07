@@ -189,7 +189,12 @@ function moveLinks(dt){
 }
 
 /* ---------- Physics sketches ---------- */
-const COLS=['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a'];
+/* Background sketch colors. SKETCH_COLORS picks one:
+   'homepage' = soft tints of the home page palette (blue through purple and magenta to red-pink), lighter than the titles
+   'original' = the previous mix, including teal and gold */
+const SKETCH_COLORS='homepage';
+const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#5a6bd8', '#795ad8', '#a45ad8', '#d85ace', '#d85a8e'];
+const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#e8739a';   /* the sun in the orbit sketch */
 const MATH="'STIX Two Text','Cambria Math','Times New Roman',serif";
 /* Equations (from the AP Physics 1 equation sheet): plain text, or a list of pieces where {f:[top,bottom]} is a stacked fraction
    and {r:[top,bottom]} is a stacked fraction under a square root. Write F_g for a one-letter subscript, v_{cm} for a longer one. */
