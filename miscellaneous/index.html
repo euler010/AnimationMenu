@@ -85,7 +85,8 @@ const HUE0=rnd(0,360);
 /* Title color: hue drifts; darker for yellows and greens so every color stays readable on white */
 function titleColor(h){
  if(COLOR_SCHEME==='rainbow'){const d1=((h-70+540)%360-180)/45,d2=((h-150+540)%360-180)/40,l=40-9*Math.exp(-d1*d1)-5*Math.exp(-d2*d2);return `hsl(${h|0},62%,${l.toFixed(1)}%)`}
- return `hsl(${h|0},72%,46%)`}
+ const t=Math.max(0,Math.min(1,(h-300)/45));   /* 0 below 300° (blue–purple, unchanged), rising to 1 at the pink end */
+ return `hsl(${h|0},${(72-18*t).toFixed(1)}%,${(46-3*t).toFixed(1)}%)`}
 const ordered=SORT_AZ?[...LINKS].sort((a,b)=>a[0].localeCompare(b[0])):LINKS;
 const items=ordered.map(([t,slug],i)=>{
  const a=document.createElement('a');a.className='lk';a.href=/^https?:\/\//.test(slug)?slug:BASE+slug;a.target=TGT[0];if(TGT[1])a.rel=TGT[1];
@@ -190,8 +191,8 @@ function moveLinks(dt){
    'homepage' = soft tints of the home page palette (blue through purple and magenta to red-pink), lighter than the titles
    'original' = the previous mix, including teal and gold */
 const SKETCH_COLORS='homepage';
-const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#5a6bd8', '#795ad8', '#a45ad8', '#d85ace', '#d85a8e'];
-const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#e8739a';   /* the sun in the orbit sketch */
+const COLS=SKETCH_COLORS==='original'?['#5f86d4','#df7f6a','#3fa894','#8f7bd6','#cf9c32','#d0679a']:['#5a99d8', '#5a6bd8', '#795ad8', '#a45ad8', '#d85ace', '#c2708f'];
+const SUN=SKETCH_COLORS==='original'?'#e0a83a':'#d48ba3';   /* the sun in the orbit sketch */
 const MATH="'STIX Two Text','Cambria Math','Times New Roman',serif";
 function arrow(x1,y1,x2,y2,col,lw){
  const a=Math.atan2(y2-y1,x2-x1),len=Math.hypot(x2-x1,y2-y1);if(len<2)return;
