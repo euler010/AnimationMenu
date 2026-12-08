@@ -300,7 +300,8 @@ document.getElementById("againBtn").addEventListener("click", () => {
 const SOLO_FIRST=4;               /* first edge-to-edge sketch (projectile or motion diagram) within this many seconds */
 const SOLO_MIN=10,SOLO_MAX=15;    /* seconds between edge-to-edge sketches after that */
 const SPAWN_MIN=1.2,SPAWN_MAX=2.2;/* seconds between new background sketches */
-const MAX_HIDDEN=0.2;             /* a sketch may sit at most this fraction behind the form */
+const MAX_HIDDEN=0.2;
+const MAX_SKETCHES=4;             /* background sketches at a time (the edge-to-edge projectile/motion diagram is extra) */             /* a sketch may sit at most this fraction behind the form */
 
 const cv=document.getElementById('bg'),ctx=cv.getContext('2d'),card=document.querySelector('.card');
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -690,14 +691,14 @@ const SKETCHES=['balance','rolling','atwood','bernoulli','buoyancy','spin','shm'
 const SOLOS=['projectile','motionmap'];   /* the two sketches that cross the whole box */
 function pickKind(){return pick(SKETCHES)}
 let gizmos=[],nextSpawn=1.5,nextSolo=rnd(1,SOLO_FIRST);
-/* Already on screen when the page opens: seven sketches (different kinds) */
+/* Already on screen when the page opens: MAX_SKETCHES sketches (different kinds) */
 function initialGizmos(){
  const sk=[...SKETCHES].sort(()=>Math.random()-0.5);
  /* Their starting ages are spread out so they fade away one at a time, not all together */
- for(let i=0;i<7;i++)spawn(sk[i],sk[i]==='atwood'?1.5:1.5+i*1.25+rnd(0,1),true);   /* the Atwood machine always starts from the top */
+ for(let i=0;i<MAX_SKETCHES;i++)spawn(sk[i],sk[i]==='atwood'?1.5:1.5+i*1.25+rnd(0,1),true);   /* the Atwood machine always starts from the top */
 }
 function spawn(force,age0,noCap){
- const c0=cardRect(),free=W*H-(c0.r-c0.l)*(c0.b-c0.t),maxG=W<560?2:Math.max(2,Math.min(7,Math.round(free/90000)));
+ const maxG=W<560?2:MAX_SKETCHES;
  let kind=force||pickKind();
  /* Avoid showing two of the same sketch at once */
  for(let i=0;!force&&i<8&&gizmos.some(g=>g.kind===kind);i++)kind=pickKind();
