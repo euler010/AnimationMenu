@@ -225,7 +225,7 @@ const MATH="'STIX Two Text','Cambria Math','Times New Roman',serif";
    and {r:[top,bottom]} is a stacked fraction under a square root. Write F_N for a subscript. */
 const EQS=['F = ma',['Δx = v₀t + ',{f:['1','2']},'at²'],'v = v₀ + at','v² = v₀² + 2aΔx','p = mv',['KE = ',{f:['1','2']},'mv²'],'PE = mgh',
  ['a_c = ',{f:['v²','r']}],['F = ',{f:['Gm₁m₂','r²']}],['T = 2π',{r:['L','g']}],['T = 2π',{r:['m','k']}],
- 'F = −kx','W = Fd cos θ','τ = rF sin θ','v = fλ','E = mc²','J = FΔt = Δp','F_f ≤ μF_N','ΣF = 0','T² ∝ r³',['g = 9.8 ',{f:['m','s²']}],'F_N = mg cos θ'];
+ 'F = −kx','W = Fd cos θ','τ = rF sin θ','v = fλ','J = FΔt = Δp','F_f ≤ μF_N','ΣF = 0','T² ∝ r³',['g = 9.8 ',{f:['m','s²']}],'F_N = mg cos θ'];
 function arrow(x1,y1,x2,y2,col,lw){
  const a=Math.atan2(y2-y1,x2-x1),len=Math.hypot(x2-x1,y2-y1);if(len<2)return;
  const h=Math.min(9,len*0.45);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw||2;ctx.lineCap='round';
