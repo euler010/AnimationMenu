@@ -246,8 +246,8 @@ function box(x,y,w,h,col){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*0.3;ctx.fi
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 
 const KINDS={
- equation(){const sz=rnd(22,34),t=pick(EQS),eq=typeof t==='string'?[t]:t,tall=eq.some(p=>typeof p!=='string'),w=eqW(eq,sz),h=tall?sz*2:sz;
-  return {w,h,life:rnd(9,13),peak:0.42,vx:rnd(-7,7),vy:rnd(-5,5),rot:rnd(-0.12,0.12),
+ equation(){const sz=rnd(22,34),t=pickEq(),eq=typeof t==='string'?[t]:t,tall=eq.some(p=>typeof p!=='string'),w=eqW(eq,sz),h=tall?sz*2:sz;
+  return {eqT:t,w,h,life:rnd(9,13),peak:0.42,vx:rnd(-7,7),vy:rnd(-5,5),rot:rnd(-0.12,0.12),
    draw(g){ctx.save();ctx.translate(g.x+w/2,g.y+h/2);ctx.rotate(g.rot);eqDraw(eq,0,0,g.col,sz);ctx.restore()}}},
 
  /* Kinematics: a motion diagram. A ball speeds up across the whole box, leaving a dot and a velocity arrow at equal time steps */
@@ -380,6 +380,11 @@ const KINDS={
 const SKETCHES=['circuit','efield','snell','collision','circular','energy','standing','graph','fbd'];
 const WEIGHTS=[['equation',5],...SKETCHES.map(k=>[k,1])];
 const WSUM=WEIGHTS.reduce((a,b)=>a+b[1],0);
+/* Never two of the same sketch on screen at once: choose only among kinds that are not showing now
+   (an item counts until it has completely faded out). Equations are never the same one twice either; see pickEq. */
+function pickFree(){const opts=WEIGHTS.filter(([k])=>k==='equation'||!gizmos.some(g=>g.kind===k));
+ let r=Math.random()*opts.reduce((a,b)=>a+b[1],0);for(const [k,w] of opts){if((r-=w)<=0)return k}return opts.length?opts[opts.length-1][0]:null}
+function pickEq(){const used=gizmos.filter(g=>g.kind==='equation').map(g=>g.eqT),free=EQS.filter(e=>!used.includes(e));return pick(free.length?free:EQS)}
 function pickKind(){let r=Math.random()*WSUM;for(const [k,w] of WEIGHTS){if((r-=w)<=0)return k}return 'equation'}
 let gizmos=[],nextSpawn=1.5,nextSolo=rnd(1,SOLO_FIRST);
 /* Already on screen when the page opens: five sketches (different kinds) and two equations */
@@ -390,9 +395,8 @@ function initialGizmos(){
 }
 function spawn(force,age0,noCap){
  const maxG=W<520?3:W<900?5:8;
- let kind=force||pickKind();
- /* Avoid showing two of the same sketch at once */
- if(!force&&kind!=='equation'&&gizmos.some(g=>g.kind===kind))kind='equation';
+ let kind=force||pickFree();if(!kind)return;
+ if(force&&kind!=='equation'&&gizmos.some(g=>g.kind===kind))return;   /* e.g. the last projectile is still fading out */
  if(!noCap&&kind!=='motionmap'&&gizmos.filter(g=>!g.solo).length>=maxG)return;
  const g=KINDS[kind]();g.kind=kind;g.age=age0||0;g.col=pick(COLS);
  if(!g.fixed){

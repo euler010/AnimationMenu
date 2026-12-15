@@ -565,12 +565,96 @@ const KINDS={
     const s1=ease((t-0.8)/0.8),s2=ease((t-2)/0.8),s3=ease((t-3.2)/0.8);
     if(s1>0){arrow(cx,cy,cx,cy+MG*s1,col,2);if(s1>0.9)label('mg',cx+20,cy+MG-6,col,16)}
     if(s2>0){arrow(cx,cy,cx+nx*LN*s2,cy+ny*LN*s2,col,2);if(s2>0.9)label('F_N',cx+nx*LN-16,cy+ny*LN-4,col,16)}
-    if(s3>0){arrow(cx,cy,cx+ux*LF*s3,cy+uy*LF*s3,col,2);if(s3>0.9)label('F_f',cx+ux*(LF+12)+6,cy+uy*(LF+12)-10,col,16)}}}}
+    if(s3>0){arrow(cx,cy,cx+ux*LF*s3,cy+uy*LF*s3,col,2);if(s3>0.9)label('F_f',cx+ux*(LF+12)+6,cy+uy*(LF+12)-10,col,16)}}}},
+ /* ---- added Dec 2026: apparent weight, Newton's cannonball, relative velocity, loop-the-loop ---- */
+ /* Apparent weight: an elevator speeds up, cruises, slows, rests, then does the same going down.
+    The scale's push N grows when the acceleration is up and shrinks when it is down; mg never changes. */
+ elevator(){const D=70,PH=[[1.2,1],[1.2,0],[1.2,-1],[0.8,0],[1.2,-1],[1.2,0],[1.2,1],[0.8,0]],CYC=8.8,DT=0.01;
+  /* The acceleration rises and falls smoothly (a sin² bump in each speeding-up or slowing-down phase), so F_N changes continuously */
+  const accel=t=>{for(const [d,sg] of PH){if(t<d)return sg*Math.sin(Math.PI*t/d)**2;t-=d}return 0};
+  const tab=[];{let y=0,v=0;for(let t=0;t<CYC+DT;t+=DT){const a=accel(t);tab.push([y,a]);v+=a*DT;y+=v*DT}}
+  const peak=Math.max(...tab.map(r=>r[0])),Apk=D/peak,gEff=Apk/0.32;
+  const state=t=>{const r=tab[Math.floor((t%CYC)/DT)];return {y:r[0]*Apk,a:r[1]*Apk}};
+  return {w:250,h:250,life:rnd(11,13),peak:0.6,
+   draw(g,t){const col=g.col,sx=g.x+30,sw=96,top=g.y+8,bot=g.y+g.h-8,ch=96;
+    const {y,a}=state(t+0.3),cy=bot-ch-6-y;
+    ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx,bot);ctx.moveTo(sx+sw,top);ctx.lineTo(sx+sw,bot);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(sx+sw/2,top);ctx.lineTo(sx+sw/2,cy);ctx.stroke();                       /* cable */
+    ctx.lineWidth=1.8;ctx.strokeRect(sx+4,cy,sw-8,ch);                                                   /* car */
+    const fy=cy+ch-6;ctx.fillStyle=col;ctx.fillRect(sx+30,fy-6,36,6);                                    /* scale */
+    const ga=ctx.globalAlpha;ctx.globalAlpha=ga*0.3;ctx.fillRect(sx+31,fy-34,34,34);ctx.globalAlpha=ga;ctx.lineWidth=1.4;ctx.strokeRect(sx+31,fy-34,34,34);
+    const bx=sx+48,by=fy-17,MG=34,N=MG*(1+a/gEff);                    /* free-body arrows from the box's center */
+    ctx.beginPath();ctx.arc(bx,by,2.2,0,6.283);ctx.fill();
+    arrow(bx,by,bx,by+MG,col,2);label('mg',bx+19,by+MG-6,col,14);
+    arrow(bx,by,bx,by-N,col,2);label('F_N',bx+16,by-N+6,col,15);
+    const rx=sx+sw+18,ry=cy+ch/2;
+    if(Math.abs(a)>0.05*Apk){const L=34*a/Apk;arrow(rx,ry,rx,ry-L,col,2);label('a',rx+12,ry-L/2,col,15)}   /* the a arrow grows and shrinks with a */
+    {const k=a>0.05*Apk?1:a<-0.05*Apk?-1:0;label(k>0?'F_N > mg':k<0?'F_N < mg':'F_N = mg',rx+48,ry+k*22,col,16)}}}},
+
+ /* Newton's cannonball: faster and faster shots from a mountaintop, until one goes into orbit. */
+ cannonball(){const R=60,r0=R+26,GM=(2*Math.PI)**2*r0**3/(4.2**2),vc=Math.sqrt(GM/r0),F=[0.6,0.8,0.92,1];
+  const shots=F.map(f=>{let x=0,y=r0,vx=f*vc,vy=0,ang=0,pts=[[x,y]];const dt=0.004;
+   for(let i=0;i<3000;i++){let rr=Math.hypot(x,y),ax=-GM*x/rr**3,ay=-GM*y/rr**3;vx+=ax*dt/2;vy+=ay*dt/2;x+=vx*dt;y+=vy*dt;rr=Math.hypot(x,y);ax=-GM*x/rr**3;ay=-GM*y/rr**3;vx+=ax*dt/2;vy+=ay*dt/2;
+    if(i%5===4)pts.push([x,y]);if(rr<R)break;ang+=0;if(f===1&&i*dt>4.2)break}
+   return {pts,dur:pts.length*5*0.004}});
+  const start=[];let s=0.6;for(const sh of shots){start.push(s);s+=sh.dur+0.5}
+  const W2=2*r0+40;
+  return {w:W2,h:W2,life:rnd(13,15),peak:0.6,
+   draw(g,t){const col=g.col,cx=g.x+g.w/2,cy=g.y+g.h/2;
+    const ga=ctx.globalAlpha;ctx.globalAlpha=ga*0.15;ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();ctx.globalAlpha=ga;
+    ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-20,cy-R+3.5);ctx.lineTo(cx,cy-r0+1);ctx.lineTo(cx+20,cy-R+3.5);ctx.stroke();       /* mountain */
+    ctx.fillStyle=col;ctx.fillRect(cx-3,cy-r0-4,12,5);                                                          /* cannon */
+    shots.forEach((sh,i)=>{let tt=t-start[i];if(tt<0)return;const orbit=i===shots.length-1;
+     let n=Math.floor(tt/(5*0.004));const done=n>=sh.pts.length-1;
+     if(orbit)n=n%(sh.pts.length-1);else n=Math.min(n,sh.pts.length-1);
+     ctx.lineWidth=orbit?1.8:1.4;if(!orbit&&done)ctx.setLineDash([3,4]);
+     ctx.beginPath();const P=orbit&&tt>sh.dur?sh.pts:sh.pts.slice(0,n+1);P.forEach(([x,y],k)=>k?ctx.lineTo(cx+x,cy-y):ctx.moveTo(cx+x,cy-y));ctx.stroke();ctx.setLineDash([]);
+     if(orbit||!done){const [x,y]=sh.pts[n];ctx.beginPath();ctx.arc(cx+x,cy-y,4.5,0,6.283);ctx.fill()}});
+    }}},
+
+ /* Relative velocity: the boat points straight across, the current carries it downstream,
+    so it moves along the sum of the two velocities. */
+ river(){const L=280,Hr=140,vb=30,vw=rnd(16,24),Tc=(Hr-26)/vb;
+  return {w:L,h:Hr+20,life:rnd(11,13),peak:0.6,
+   draw(g,t){const col=g.col,x0=g.x,yTop=g.y+10,yBot=g.y+10+Hr;
+    hatch(x0,yTop,x0+L,col,false);hatch(x0,yBot,x0+L,col,true);
+    ctx.save();ctx.beginPath();ctx.rect(x0,yTop,L,Hr);ctx.clip();ctx.lineWidth=1.1;ctx.strokeStyle=col;      /* the current */
+    for(let k=0;k<3;k++)for(let j=0;j<5;j++){const yy=yTop+Hr*(0.22+0.28*k),xx=x0+((j*64+k*21+t*vw)%(L+40))-20;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+14,yy);ctx.stroke()}ctx.restore();
+    const bx0=x0+40,by0=yBot-12,tt=Math.min(Math.max(0,t-2.6),Tc),bx=bx0+vw*tt,by=by0-vb*tt;
+    const s1=ease((t-0.3)/0.7),s2=ease((t-1.1)/0.7),s3=ease((t-1.9)/0.7),k=1.6;
+    {const ax=bx0,ay=by0-14;                                   /* velocity triangle, drawn where the boat starts */
+     if(s1>0){arrow(ax,ay,ax,ay-vb*k*s1,col,2);if(s1>0.9)label('v_b',ax-16,ay-vb*k*0.55,col,15)}
+     if(s2>0){arrow(ax,ay-vb*k,ax+vw*k*s2,ay-vb*k,col,2);if(s2>0.9)label('v_w',ax+vw*k/2,ay-vb*k-12,col,15)}
+     if(s3>0){ctx.setLineDash([5,4]);arrow(ax,ay,ax+vw*k*s3,ay-vb*k*s3,col,2.2);ctx.setLineDash([]);if(s3>0.9)label('v',ax+vw*k*0.62+10,ay-vb*k*0.5+6,col,15)}}
+    if(tt>0){ctx.setLineDash([2,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([])}
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(bx,by-11);ctx.quadraticCurveTo(bx+7,by-2,bx+5,by+8);ctx.lineTo(bx-5,by+8);ctx.quadraticCurveTo(bx-7,by-2,bx,by-11);ctx.fill()}}},
+
+ /* Loop-the-loop: the cart slows as it climbs; its centripetal acceleration v²/r points to the center. */
+ loop(){const r=54,Lf=105,G=120,v0=Math.sqrt(5.6*G*r),C=2*Math.PI*r,TOT=2*Lf+C;
+  const pos=s=>{if(s<Lf)return {x:-Lf+s,y:0,th:null};s-=Lf;if(s<C){const th=s/r;return {x:r*Math.sin(th),y:r-r*Math.cos(th),th}}s-=C;return {x:s,y:0,th:null}};
+  const tab=[];{let s=0,tm=0;while(s<TOT){const p=pos(s),v=Math.sqrt(v0*v0-2*G*p.y);tab.push(s);s+=v*0.01;tm+=0.01}}
+  const RUN=tab.length*0.01,PAUSE=0.8;
+  return {w:2*Lf+30,h:2*r+50,life:rnd(11,13),peak:0.6,
+   draw(g,t){const col=g.col,bx=g.x+g.w/2,base=g.y+g.h-12,ccy=base-r;
+    ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(bx-Lf-6,base);ctx.lineTo(bx+Lf+6,base);ctx.stroke();
+    ctx.beginPath();ctx.arc(bx,ccy,r,0,6.283);ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(bx,ccy,2.2,0,6.283);ctx.fill();
+    const u=t%(RUN+PAUSE);if(u>RUN)return;
+    const s=tab[Math.min(tab.length-1,Math.floor(u/0.01))],p=pos(s),v=Math.sqrt(v0*v0-2*G*p.y);
+    let tx=1,ty=0;if(p.th!==null){tx=Math.cos(p.th);ty=Math.sin(p.th)}
+    const nx=-ty,ny=tx,px=bx+p.x+nx*7,py=base-p.y-ny*7;                                                      /* cart rides on the inside */
+    ctx.beginPath();ctx.arc(px,py,7,0,6.283);ctx.fill();
+    const kv=0.2;arrow(px,py,px+tx*v*kv,py-ty*v*kv,col,2);label('v',px+tx*(v*kv+10),py-ty*(v*kv+10)-4,col,15);
+    if(p.th!==null){const ac=Math.max(12,v*v/r*0.065),dx=bx-px,dy=ccy-py,m=Math.hypot(dx,dy);arrow(px,py,px+dx/m*ac,py+dy/m*ac,col,2);label('a_c',px+dx/m*(ac+12),py+dy/m*(ac+12),col,15)}}}}
 };
 const SKETCHES=['balance','rolling','atwood','bernoulli','buoyancy','spin','shm','baton','impulse','cradle','energy',
- 'circuit','efield','snell','collision','circular','standing','graph','fbd','pendulum','spring','orbit','wave','vectors','incline'];
+ 'circuit','efield','snell','collision','circular','standing','graph','fbd','pendulum','spring','orbit','wave','vectors','incline',
+ 'elevator','cannonball','river','loop'];
 const SOLOS=['projectile','motionmap'];   /* the two sketches that cross the whole box */
 function pickKind(){return pick(SKETCHES)}
+/* Never two of the same sketch on screen at once (an item counts until it has completely faded out) */
+function pickFree(list){const free=list.filter(k=>!gizmos.some(g=>g.kind===k));return free.length?pick(free):null}
 let gizmos=[],nextSpawn=1.5,nextSolo=rnd(1,SOLO_FIRST);
 /* Already on screen when the page opens: seven sketches (different kinds) */
 function initialGizmos(){
@@ -580,10 +664,8 @@ function initialGizmos(){
 }
 function spawn(force,age0,noCap){
  const maxG=W<520?3:W<900?5:8;
- let kind=force||pickKind();
- /* Avoid showing two of the same sketch at once */
- for(let i=0;!force&&i<8&&gizmos.some(g=>g.kind===kind);i++)kind=pickKind();
- if(!force&&gizmos.some(g=>g.kind===kind))return;
+ let kind=force||pickFree(SKETCHES);if(!kind)return;
+ if(gizmos.some(g=>g.kind===kind))return;
  if(!noCap&&!SOLOS.includes(kind)&&gizmos.filter(g=>!g.solo).length>=maxG)return;
  const g=KINDS[kind]();g.kind=kind;g.age=age0||0;g.col=pick(COLS);
  if(!g.fixed){
@@ -615,7 +697,7 @@ function frame(now){
  if(!visible||document.hidden){running=false;return}
  const dt=Math.min(0.05,(now-last)/1000)*SPD;last=now;T+=dt;
  nextSpawn-=dt;if(nextSpawn<=0){spawn();nextSpawn=rnd(SPAWN_MIN,SPAWN_MAX)}
- nextSolo-=dt;if(nextSolo<=0){spawn(pick(SOLOS));nextSolo=rnd(SOLO_MIN,SOLO_MAX)}
+ nextSolo-=dt;if(nextSolo<=0){{const k=pickFree(SOLOS);if(k)spawn(k)}nextSolo=rnd(SOLO_MIN,SOLO_MAX)}
  ctx.clearRect(0,0,W,H);drawGizmos(dt);moveLinks(dt);
  requestAnimationFrame(frame);
 }
